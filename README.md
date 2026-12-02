@@ -51,6 +51,7 @@ Run `scripts/list-skills.sh` to see everything, grouped by bucket.
 - [tdd](skills/engineering/tdd/SKILL.md) — red-green-refactor test-driven development.
 - [tdd-backfill](skills/engineering/tdd-backfill/SKILL.md) — retrofit an existing change to look test-first.
 - [thermo-nuclear-code-quality-review](skills/engineering/thermo-nuclear-code-quality-review/SKILL.md) — extremely strict maintainability review.
+- [verified-review](skills/engineering/verified-review/SKILL.md) — prove every finding (crashes, major bugs, flaky or useless tests), decide each one with the user, then learn from a retro.
 - [workshop-findings](skills/engineering/workshop-findings/SKILL.md) — decide the best fix for each review finding before commenting.
 
 ### Productivity
