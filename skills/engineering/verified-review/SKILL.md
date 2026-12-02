@@ -100,7 +100,9 @@ roughly how long. Kinds:
 
 - **Repro test**: a throwaway test that fails if the bug is real.
 - **Mutation check**: revert the PR's production change and run its new tests; they should fail.
-- **Repeat under load**: run a new or changed test class many times with the CPU saturated.
+- **Repeat under load**: run a new or changed test class many times with the CPU saturated, and
+  count passes and failures over every iteration. A run that stops at the first failure shows
+  only that one.
 - **Render check**: record a snapshot locally and look at it.
 
 Take the commands from the repo file. Run them only in the scratch worktree, never on the PR branch
