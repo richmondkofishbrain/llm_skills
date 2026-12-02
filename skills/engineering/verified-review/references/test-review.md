@@ -8,7 +8,8 @@ change), **useless** (wouldn't fail if the code broke), **missing**, or **wrong 
 - **Fixed waits before a positive assertion**: N × `Task.yield()`, `sleep`, `asyncAfter`, or an
   expectation timeout racing a debounce or animation. Under CI load N isn't enough. Poll for the
   end state instead. A fixed wait is fine only when asserting something is still absent: it can
-  only give a false pass.
+  only give a false pass. Call such a check too weak only after a mutation run shows it passing
+  wrongly: reasoning about scheduling alone is not proof.
 - **One mock, two subjects, one continuation slot.** The second call overwrites the first, a
   continuation leaks, and the test resumes the wrong one. Logs show `SWIFT TASK CONTINUATION
   MISUSE`. Each subject needs its own mock, or the test waits until the request is parked.
