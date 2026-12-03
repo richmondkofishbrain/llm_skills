@@ -29,9 +29,14 @@ Examples
   # Submit for real, verdict provided by the human:
   python3 post-review.py --findings review.json --event REQUEST_CHANGES
 
+  # A PR in another repo than the current checkout:
+  python3 post-review.py --findings review.json --event COMMENT --repo owner/repo --pr 123
+
+The review is posted to the repo in the resolved PR's URL, so it always matches the PR.
+
 Requires: gh (authenticated). No third-party Python deps.
 """
-import argparse, json, subprocess, sys
+import argparse, json, re, subprocess, sys
 
 
 def gh(args, check=True):
@@ -41,20 +46,25 @@ def gh(args, check=True):
     return out
 
 
-def resolve_pr(pr):
-    cmd = ["pr", "view", "--json", "number,headRefOid,url"]
-    if pr:
-        cmd.insert(2, str(pr))
+def resolve_pr(pr, repo):
+    if repo and not pr:
+        sys.exit("error: --repo needs --pr.")
+    cmd = ["pr", "view", *([str(pr)] if pr else []), "--json", "number,headRefOid,url"]
+    if repo:
+        cmd += ["--repo", repo]
     out = gh(cmd, check=False)
     if out.returncode != 0:
-        sys.exit("error: could not resolve the pull request (no PR for this branch, or bad --pr). "
-                 "Open a PR or pass --pr N.")
+        sys.exit("error: could not resolve the pull request (no PR for this branch, or bad --pr/--repo). "
+                 "Open a PR or pass --pr N (and --repo owner/repo for another repo).")
     data = json.loads(out.stdout)
     return data["number"], data["headRefOid"], data["url"]
 
 
-def resolve_repo():
-    return gh(["repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"]).stdout.strip()
+def repo_from_url(url):
+    match = re.match(r"https://[^/]+/([^/]+/[^/]+)/pull/\d+", url)
+    if not match:
+        sys.exit(f"error: could not read the repo from the PR URL {url}")
+    return match.group(1)
 
 
 def build_comment(c):
@@ -84,7 +94,8 @@ def main():
     p.add_argument("--findings", required=True, help="JSON file with {body, comments[]}, or - for stdin")
     p.add_argument("--event", required=True, choices=["COMMENT", "REQUEST_CHANGES", "APPROVE"],
                    help="The review verdict. Human-provided — never inferred from the findings.")
-    p.add_argument("--pr", help="PR number (default: the PR for the current branch)")
+    p.add_argument("--pr", help="PR number or URL (default: the PR for the current branch)")
+    p.add_argument("--repo", help="owner/repo of the PR when it isn't the current checkout's repo; needs --pr")
     p.add_argument("--dry-run", action="store_true", help="Assemble and print a summary; post nothing.")
     args = p.parse_args()
 
@@ -99,8 +110,8 @@ def main():
     if not body.strip() and not comments:
         sys.exit("error: nothing to post — no comments and no overview body.")
 
-    pr_num, commit_id, url = resolve_pr(args.pr)
-    repo = resolve_repo()
+    pr_num, commit_id, url = resolve_pr(args.pr, args.repo)
+    repo = repo_from_url(url)
 
     if args.dry_run:
         print_summary(pr_num, repo, url, args.event, body, comments)
