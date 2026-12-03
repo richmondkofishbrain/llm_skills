@@ -52,6 +52,8 @@ miss the behavior.
 - Edge cases of the changed code: empty, nil, error, cancellation, rapid repeats, boundaries.
 
 Only where a test is cheap and the logic is real; not for layout or glue code.
+Judge a gap by reverting or leaving out part of the change, not by inventing a future refactor: an
+assertion that only a reorder or shortcut of today's correct code would trip isn't worth reporting.
 
 ## Wrong reference: snapshot images
 
