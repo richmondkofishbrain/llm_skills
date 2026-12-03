@@ -160,6 +160,8 @@ level (plain, `nit:`, `optional:` or question).
 
 Print the decision list grouped Kept, Question, Dropped, Moot, plus the refuted count in one line.
 Each kept item carries its location, decided fix and push level: everything `pr-comments` needs.
+For each kept or question item, note any open review thread (bot or human) on the same lines, so
+`pr-comments` can reply there instead of posting a duplicate.
 
 Then run the retro in [references/retro.md](references/retro.md), always, even with no findings,
 and before the handoff, because the handoff takes over the session.
