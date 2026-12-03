@@ -142,7 +142,11 @@ lines); use `LEFT` for a removed line. Add `start_line` for a multi-line range.
 python3 scripts/post-review.py --findings review.json --event COMMENT --dry-run
 # Submit, verdict supplied by the human:
 python3 scripts/post-review.py --findings review.json --event REQUEST_CHANGES
+# A PR in another repo than the current checkout (or pass the PR URL as --pr):
+python3 scripts/post-review.py --findings review.json --event COMMENT --repo owner/repo --pr 123
 ```
+
+The script posts to the repo in the resolved PR's URL. Check the dry run's repo before submitting.
 
 If GitHub rejects the review it's almost always a line that isn't in the diff. Drop that finding or
 fix the line, and resubmit.
