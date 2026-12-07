@@ -1,13 +1,14 @@
 ---
 name: verified-review
 description: >-
-  Review a pull request or branch for crashes, major functional bugs and test quality (flaky,
-  useless or missing unit and snapshot tests), prove every finding before showing it, then walk
-  the findings with the user one at a time, each with its code diff and fix options, to keep,
-  change or drop. Hands kept findings to pr-comments (someone else's PR) or applies them (your
-  own), then runs a retro that teaches the skill from the run. Use whenever the user asks to
-  review a PR (number or URL), a branch or a diff, or types /verified-review. Not when they type
-  /code-review.
+  Review a pull request or branch for crashes, major functional bugs, test quality (flaky,
+  useless or missing unit and snapshot tests) and needless complexity (an existing pattern not
+  reused, work in the wrong layer, state that could be derived), prove every finding before
+  showing it, then walk the findings with the user one at a time, each with its code diff and
+  fix options, to keep, change or drop. Hands kept findings to pr-comments (someone else's PR)
+  or applies them (your own), then runs a retro that teaches the skill from the run. Use
+  whenever the user asks to review a PR (number or URL), a branch or a diff, or types
+  /verified-review. Not when they type /code-review.
 ---
 
 # verified-review
@@ -38,10 +39,12 @@ internals goes in `local/` only, never in this file or `references/`.
 | Major | A real user path is broken, wrong data is shown or saved, an existing behavior regresses, or PII leaks |
 | Test risk | A test is flaky, wouldn't catch the bug it's for, is missing for real logic, or a snapshot reference shows the wrong state |
 | Minor | An edge case with low reach, a cosmetic error, a performance cost |
+| Design | Needless complexity: the codebase already has a pattern for this, a type does work outside its role, stored state could be derived, or a smaller scope does the job |
 | Pre-existing | A bug on lines the PR touches that the PR didn't cause; usually a follow-up |
 | Nit | Style, naming or a repo rule on an added line, with no effect on behavior |
 
-- **CONFIRMED**: the proof chain (trigger → code path → wrong result) survived a refuter.
+- **CONFIRMED**: the proof chain (trigger → code path → wrong result) survived a refuter. For
+  Design the chain is simpler shape → existing code that shows it works → what the PR could delete.
 - **PLAUSIBLE**: the refuter could neither prove nor disprove it. Shown to the user, marked, with what's missing.
 - **REFUTED**: disproved. Never shown as a finding; listed in one line at the end and fed to the retro.
 
@@ -76,17 +79,21 @@ its model pinned:
 | crash | opus | Traps, hangs, data loss |
 | functional | opus | The PR not doing what it says, regressions in callers, async and state bugs |
 | tests | opus | [references/test-review.md](references/test-review.md): flakiness, usefulness, coverage, snapshot references |
-| rules-nits | sonnet | The repo's rules on added lines; bug-causing rule breaks get a real tier |
+| design | opus | Needless complexity: existing patterns not reused, work in the wrong layer, derivable state, scope the PR could drop |
+| rules-nits | opus | Every written rule, walked one at a time against added lines; bug-causing rule breaks get a real tier |
 
 Each prompt holds its brief from [references/finders.md](references/finders.md), the paths (diff
 file, head checkout, rule files, repo file), the PR's intent in a line or two, and the lessons
 tagged for that finder. Skip the tests finder only when the diff has neither test code nor
-production logic.
+production logic. Skip the design finder only when the diff adds no production logic.
+
+A finder or refuter that stops without a result, for example because the session ended, is resumed
+with SendMessage: its transcript keeps its progress. Start it over only if resuming fails.
 
 ## 3. Verify
 
 1. Merge duplicates: one root cause is one candidate, at the highest tier, crediting both finders.
-2. One refuter per non-nit candidate, in parallel, on opus, with the refuter brief. One sonnet
+2. One refuter per non-nit candidate, in parallel, on opus, with the refuter brief. One more opus
    refuter takes all the nits together.
 3. Before showing a CONFIRMED Crash or Major, re-read its cited lines yourself. If they don't say
    what the proof claims, it's PLAUSIBLE and the card says why.
@@ -112,7 +119,7 @@ qualifies, or nothing picked → move on without comment.
 ## 5. Decide, one at a time
 
 Every finding, nits included, gets its own card and question. Order: Crash, Major, Test risk,
-Minor, Pre-existing, Nit; CONFIRMED before PLAUSIBLE within a tier.
+Minor, Design, Pre-existing, Nit; CONFIRMED before PLAUSIBLE within a tier.
 
 **Card**, in chat:
 
@@ -149,6 +156,10 @@ must stand alone:
   remaining finding) and `stop`.
 
 Nits get a short card: hunk, fix, one line of why.
+
+A Design card's **Proof** names the existing code to follow (`file:line`) and what the PR could
+delete; its fix sketches the core change, not the whole refactor. Offer **Ask as question** second
+when the simpler shape gives up behavior the author may want.
 
 Before each card, look at what's already kept. A kept fix that makes this finding moot → say so in
 one line and skip it. Two kept fixes that conflict → raise it on the second card.

@@ -11,8 +11,8 @@ Append one JSON line to `local/runs.jsonl`. No people's names or logins.
 {"date": "YYYY-MM-DD", "repo": "owner/repo", "pr": 123, "head": "<sha>", "whose": "own",
  "changed_lines": 640,
  "phase_seconds": {"setup": 40, "hunt": 300, "verify": 240, "runtime": 0, "decide": 600},
- "candidates": {"crash": 3, "functional": 4, "tests": 5, "rules-nits": 6},
- "refuted": {"crash": 2, "functional": 1, "tests": 1, "rules-nits": 2},
+ "candidates": {"crash": 3, "functional": 4, "tests": 5, "design": 2, "rules-nits": 6},
+ "refuted": {"crash": 2, "functional": 1, "tests": 1, "design": 0, "rules-nits": 2},
  "runtime_checks": [{"kind": "mutation", "finding": "tests-2", "changed_verdict": true}],
  "findings": [{"id": "crash-1", "tier": "Crash", "verdict": "CONFIRMED", "finder": "crash",
    "location": "path/File.swift:42", "title": "...", "decision": "kept",
@@ -35,14 +35,19 @@ For up to 5 entries in `runs.jsonl` with `miss_checked: false`, at least a day o
 3. `git log <reviewed head>..<current head> --oneline`: later commits whose subject says fix,
    crash or flaky.
 4. Classify each substantive comment or commit:
-   - **MISS**: a real issue the run never raised.
+   - **MISS**: a real issue the run never raised. A written-rule break on an added line counts.
+   - **DESIGN-MISS**: a simplification the run never raised: an existing pattern to reuse, work to
+     move to another type, state to derive, scope to drop, a clearer name.
    - **DROPPED-RAISED**: the run raised it, the user dropped it, someone else raised it too.
    - **CAUGHT**: matches a kept finding.
-   - **NOISE**: style, preference or a question.
+   - **NOISE**: a preference with no rule or existing code behind it, or a question that names no
+     issue.
 5. Set `miss_checked: true` once the PR is merged or closed, or the entry is 14 days old.
 
-Each MISS becomes a lesson for the finder that owns that angle. DROPPED-RAISED is calibration:
-note it, but the user's drop may still have been right.
+Each MISS becomes a lesson for the finder that owns that angle. Each DESIGN-MISS becomes a lesson
+for the design finder: the kind of simplification in general words, plus the existing pattern in
+the repo file when it's repo-specific. DROPPED-RAISED is calibration: note it, but the user's drop
+may still have been right.
 
 ## 3. Read this run's signals
 
